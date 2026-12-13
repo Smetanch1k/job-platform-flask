@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Worker Dashboard</title>
+<title>Жұмыс іздеуші кабинеті</title>
 
 <style>
 /* GLOBAL */
@@ -171,6 +171,14 @@ body.dark .job-item {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -185,21 +193,21 @@ body.dark .job-item {
 <!-- Модальное окно -->
 <div id="popup" class="modal">
   <div class="modal-content">
-    <h3>Введите пароль чтобы удалить аккаунт</h3>
+    <h3>Аккаунтты жою үшін құпия сөзді енгізіңіз</h3>
     <form action="/delete_account" method="POST">
-      <input type="password" name="password" placeholder="Пароль" required>
-      <button type="submit">Удалить</button>
-      <button type="button" onclick="closePopup()">Отмена</button>
+      <input type="password" name="password" placeholder="Құпия сөз" required>
+      <button type="submit">Жою</button>
+      <button type="button" onclick="closePopup()">Болдырмау</button>
     </form>
   </div>
 </div>
 
 <!-- Самая верхушка -->
 <div class="header">
-  <h1>Worker Dashboard</h1>
+  <h1>Жұмыс іздеуші кабинеті</h1>
   <div>
-    <a class="no-style-link" href="{{ url_for('logout') }}">logout</a>
-    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a class="no-style-link" href="{{ url_for('logout') }}">Шығу</a>
+    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
@@ -207,7 +215,7 @@ body.dark .job-item {
 
   <!-- PROFILE -->
   <div class="card">
-    <h2>Profile Summary</h2>
+    <h2>Профиль қорытындысы</h2>
 
     <div class="profile-box">
       <div class="profile-pic">
@@ -220,18 +228,18 @@ body.dark .job-item {
     </div>
 
     <div style="margin-top: 20px;">
-      <p><strong>Experience:</strong> <span id="worker-exp">{{ user.experience }}</span></p>
-      <p><strong>Education:</strong> <span id="worker-edu">{{ user.education }}</span></p>
-      <p><strong>Skills:</strong> <span id="worker-skills">{{ user.skills }}</span></p>
+      <p><strong>Тәжірибе:</strong> <span id="worker-exp">{{ user.experience }}</span></p>
+      <p><strong>Білімі:</strong> <span id="worker-edu">{{ user.education|kk }}</span></p>
+      <p><strong>Дағдылар:</strong> <span id="worker-skills">{{ user.skills }}</span></p>
     </div>
   </div>
 
   <!-- WATCH JOBS -->
   <div class="card">
-    <h2>Watch Jobs</h2>
+    <h2>Вакансиялар</h2>
 
     <div class="job-item">
-      <a class="no-style-link" href="{{ url_for('jobs') }}">Watch Jobs</a>
+      <a class="no-style-link" href="{{ url_for('jobs') }}">Вакансияларды қарау</a>
     </div>
 
   </div>
@@ -239,49 +247,38 @@ body.dark .job-item {
   <!-- APPLIED JOBS -->
 
   <div class="card">
-    <h2>Applied Jobs</h2>
+    <h2>Менің өтініштерім</h2>
 
     <div class="job-item">
-      <a href="{{ url_for('applied_jobs') }}" class="no-style-link">Watch applied jobs</a>
+      <a href="{{ url_for('applied_jobs') }}" class="no-style-link">Өтініштерімді қарау</a>
     </div>
   </div>
 
   <!-- ACCOUNT SETTINGS -->
   <div class="card">
-    <h2>Account Settings</h2>
+    <h2>Аккаунт параметрлері</h2>
 
-    <div class="job-item"><a class="no-style-link" href="{{ url_for('edit_profile') }}">update profile</a></div>
-    <div class="job-item" onclick="openPopup()">Delete Account</div>
+    <div class="job-item"><a class="no-style-link" href="{{ url_for('edit_profile') }}">Профильді өңдеу</a></div>
+    <div class="job-item" onclick="openPopup()">Аккаунтты жою</div>
   </div>
 
 </div>
 
-<div class="footer">© 2025 JobPortal — Worker Dashboard</div>
+<div class="footer">© 2025 JobPortal — Жұмыс іздеуші кабинеті</div>
 
  <script>
-   function toggleTheme() {
-     const body = document.body;
-     body.classList.toggle("dark");
+   function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
+}
 
-     if (body.classList.contains("dark")) {
-       localStorage.setItem("theme", "dark");
-       document.querySelector(".theme-toggle").textContent = "☀️ Light";
-     } else {
-       localStorage.setItem("theme", "light");
-       document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-     }
-   }
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
 
-   window.addEventListener("DOMContentLoaded", () => {
-     const savedTheme = localStorage.getItem("theme");
-     if (savedTheme === "dark") {
-       document.body.classList.add("dark");
-       document.querySelector(".theme-toggle").textContent = "☀️ Light";
-     } else {
-       document.body.classList.remove("dark");
-       document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-     }
-   });
+updateThemeLabel();
      function openPopup() {
      document.getElementById("popup").style.display = "block";
    }

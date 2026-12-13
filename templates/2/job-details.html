@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Details</title>
+<title>Вакансия мәліметтері</title>
 
 <style>
 /* GLOBAL */
@@ -122,6 +122,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -138,80 +146,69 @@ body.dark .theme-toggle {
   <div style="font-size:28px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('jobs') }}">Jobs</a>
-    <a class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('jobs') }}">Вакансиялар</a>
+    <a class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
 <!-- JOB DETAILS CARD -->
 <div class="job-container">
 
-  <div class="job-title">{{ job.profession }}r</div>
+  <div class="job-title">{{ job.profession }}</div>
   <div class="company">{{ job.company_name }}</div>
 
   <div class="job-info">
-    <p><strong>Salary:</strong> {{ job.salary }} ₸</p>
-    <p><strong>Experience Required:</strong> {{ job.experience }} +years</p>
-    <p><strong>Job Type:</strong> {{ job.work_schedule }}</p>
-    <p><strong>Working Hours:</strong> {{ job.working_hours }}</p>
+    <p><strong>Жалақы:</strong> {{ job.salary }} ₸</p>
+    <p><strong>Қажетті тәжірибе:</strong> {{ job.experience }}+ жыл</p>
+    <p><strong>Жұмыс түрі:</strong> {{ job.work_schedule|kk }}</p>
+    <p><strong>Жұмыс уақыты:</strong> {{ job.working_hours }}</p>
   </div>
 
-  <div class="section-title">job_description</div>
+  <div class="section-title">Вакансия сипаттамасы</div>
   <p>
     {{ job.job_description }}
   </p>
 
-  <div class="section-title">Requirements</div>
+  <div class="section-title">Талаптар</div>
  <p>
     {{ job.requirements }}
   </p>
 
-  <div class="section-title">Benefits</div>
+  <div class="section-title">Жеңілдіктер</div>
  <p>
     {{ job.benefits }}
  </p>
 
 {% if role == "workers" %}
     {% if has_applied %}
-        <a href="{{ url_for('dell_apply', clicked_id = clicked.clicked_id)}}" class="apply-btn">Dell_apply</a>
+        <a href="{{ url_for('dell_apply', clicked_id = clicked.clicked_id)}}" class="apply-btn">Өтінішті жою</a>
     {% else %}
-        <a href="{{ url_for('apply', job_id = job.job_id)}}" class="apply-btn">Apply Now</a>
+        <a href="{{ url_for('apply', job_id = job.job_id)}}" class="apply-btn">Өтініш беру</a>
     {% endif %}
 {% endif %}
 {% if role == "employers" %}
-    <a href="{{ url_for('applicants', job_id = job.job_id)}}" class="apply-btn">Applicants</a>
-    <a href="{{ url_for('dell_job', job_id = job.job_id)}}" class="apply-btn">Dell_job</a>
+    <a href="{{ url_for('applicants', job_id = job.job_id)}}" class="apply-btn">Өтініштер</a>
+    <a href="{{ url_for('dell_job', job_id = job.job_id)}}" class="apply-btn">Вакансияны жою</a>
 {% endif %}
 {% if role == "admins" %}
-    <a href="{{ url_for('', job_id = job.job_id)}}" class="apply-btn">Change</a>
-    <a href="{{ url_for('dell_job', job_id = job.job_id)}}" class="apply-btn">Dell_job</a>
+    <a href="{{ url_for('edit_job', job_id = job.job_id)}}" class="apply-btn">Өңдеу</a>
+    <a href="{{ url_for('dell_job', job_id = job.job_id)}}" class="apply-btn">Вакансияны жою</a>
 {% endif %}
 </div>
 
 <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

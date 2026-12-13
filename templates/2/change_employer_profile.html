@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>edit_profile</title>
+<title>Профильді өңдеу</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -135,6 +135,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -146,93 +154,83 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="/add_employer" method="POST">
+<input type="hidden" name="user_id" value="{{ user.user_id }}">
 <div class="container">
 
-  <h1>edit_profile</h1>
+  <h1>Профильді өңдеу</h1>
 
   <div class="input-group">
-    <label>Company Name (ТОО / ИП / ЖШС)</label>
+    <label>Компания атауы (ЖШС / ЖК)</label>
     <input type="text" name="company_name" required value="{{ user.company_name }}" >
   </div>
 
   <div class="input-group">
-    <label>Email (Gmail)</label>
+    <label>Email</label>
     <input type="email" name="email" required value="{{ user.email }}">
   </div>
 
   <div class="input-group">
-    <label>Password</label>
-    <input type="password" name="password" required value="{{ user.password }}">
+    <label>Құпия сөз</label>
+    <input type="password" name="password" placeholder="Бос қалдырсаңыз, құпия сөз өзгермейді">
   </div>
 
   <div class="input-group">
-    <label>Phone Number</label>
+    <label>Телефон</label>
     <input type="text" name="phone" required value="{{ user.phone }}">
   </div>
 
   <div class="input-group">
-    <label>Company Address</label>
+    <label>Компания мекенжайы</label>
     <input type="text" name="company_address" required value="{{ user.company_address }}">
   </div>
 
   <div class="input-group">
-    <label>Industry (Компания саласы)</label>
+    <label>Сала</label>
     <select name="industry">
-      <option value="IT"         {% if user.industry == 'IT' %}selected{% endif %}>IT</option>
-      <option value="Construction" {% if user.industry == 'Construction' %}selected{% endif %}>Construction</option>
-      <option value="Marketing"  {% if user.industry == 'Marketing' %}selected{% endif %}>Marketing</option>
-      <option value="Finance"    {% if user.industry == 'Finance' %}selected{% endif %}>Finance</option>
-      <option value="Healthcare" {% if user.industry == 'Healthcare' %}selected{% endif %}>Healthcare</option>
-      <option value="Education"  {% if user.industry == 'Education' %}selected{% endif %}>Education</option>
-      <option value="Service"    {% if user.industry == 'Service' %}selected{% endif %}>Service</option>
+      <option value="IT"         {% if user.industry == 'IT' %}selected{% endif %}>Ақпараттық технологиялар</option>
+      <option value="Construction" {% if user.industry == 'Construction' %}selected{% endif %}>Құрылыс</option>
+      <option value="Marketing"  {% if user.industry == 'Marketing' %}selected{% endif %}>Маркетинг</option>
+      <option value="Finance"    {% if user.industry == 'Finance' %}selected{% endif %}>Қаржы</option>
+      <option value="Healthcare" {% if user.industry == 'Healthcare' %}selected{% endif %}>Денсаулық сақтау</option>
+      <option value="Education"  {% if user.industry == 'Education' %}selected{% endif %}>Білім беру</option>
+      <option value="Service"    {% if user.industry == 'Service' %}selected{% endif %}>Қызмет көрсету</option>
     </select>
   </div>
 
   <div class="input-group">
-    <label>Company Description</label>
+    <label>Компания сипаттамасы</label>
     <textarea rows="3" required name="company_description">{{ user.company_description }}</textarea>
   </div>
 
   <div class="input-group">
-    <label>Company Website</label>
+    <label>Компания сайты</label>
     <input type="text" name="company_website" required value="{{ user.company_website }}">
   </div>
 
   <div class="input-group">
-    <label>Business Registration Number (БИН)</label>
+    <label>Бизнес тіркеу нөмірі (БСН)</label>
     <input name="business_registration_number" required type="text" value="{{ user.business_registration_number }}">
   </div>
 
-  <button>Change</button>
+  <button>Сақтау</button>
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

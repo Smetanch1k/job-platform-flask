@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Employer Registration</title>
+<title>Жұмыс берушіні тіркеу</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -137,6 +137,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -148,98 +156,87 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="/add_employer" method="POST">
 <div class="container">
 
-  <h1>Employer Registration</h1>
+  <h1>Жұмыс берушіні тіркеу</h1>
 
   <div class="input-group">
-    <label>Company Name (ТОО / ИП / ЖШС)</label>
-    <input type="text" name="company_name" required placeholder="ТОО AsiaSoft">
+    <label>Компания атауы (ЖШС / ЖК)</label>
+    <input type="text" name="company_name" required placeholder="ЖШС AsiaSoft">
   </div>
 
   <div class="input-group">
-    <label>Email (Gmail)</label>
+    <label>Email</label>
     <input type="email" name="email" required placeholder="company@gmail.com">
   </div>
 
   <div class="input-group">
-    <label>Password</label>
+    <label>Құпия сөз</label>
     <input type="password" name="password" required placeholder="********">
   </div>
 
   <div class="input-group">
-    <label>Phone Number</label>
+    <label>Телефон</label>
     <input type="text" name="phone" required placeholder="+7 707 ...">
   </div>
 
   <div class="input-group">
-    <label>Company Address</label>
-    <input type="text" name="company_address" required placeholder="Алматы, Абылай хан 58">
+    <label>Компания мекенжайы</label>
+    <input type="text" name="company_address" required placeholder="Алматы, Абай даңғылы 58">
   </div>
 
   <div class="input-group">
-    <label>Industry (Компания саласы)</label>
+    <label>Сала</label>
     <select  name="industry">
-      <option>IT</option>
-      <option>Construction</option>
-      <option>Marketing</option>
-      <option>Finance</option>
-      <option>Healthcare</option>
-      <option>Education</option>
-      <option>Service</option>
+      <option value="IT">Ақпараттық технологиялар</option>
+      <option value="Construction">Құрылыс</option>
+      <option value="Marketing">Маркетинг</option>
+      <option value="Finance">Қаржы</option>
+      <option value="Healthcare">Денсаулық сақтау</option>
+      <option value="Education">Білім беру</option>
+      <option value="Service">Қызмет көрсету</option>
     </select>
   </div>
 
   <div class="input-group">
-    <label>Company Description</label>
+    <label>Компания сипаттамасы</label>
     <textarea rows="3" name="company_description" required placeholder="Біздің компания ..."></textarea>
   </div>
 
   <div class="input-group">
-    <label>Company Website</label>
+    <label>Компания сайты</label>
     <input type="text" name="company_website" required placeholder="https://mysite.kz">
   </div>
 
   <div class="input-group">
-    <label>Company Logo</label>
+    <label>Компания логотипі</label>
     <input type="file">
   </div>
 
   <div class="input-group">
-    <label>Business Registration Number (БИН)</label>
+    <label>Бизнес тіркеу нөмірі (БСН)</label>
     <input name="business_registration_number" required type="text" placeholder="123456789012">
   </div>
 
-  <button>Register</button>
+  <button>Тіркелу</button>
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

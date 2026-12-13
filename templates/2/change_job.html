@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create a vacancy</title>
+<title>Вакансияны өңдеу</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -143,6 +143,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -154,97 +162,86 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="{{ url_for('add_job', job_id=job.work_id, user_id = job.user_id) }}" method="POST">
 <div class="container">
 
-  <h1>Create a vacancy</h1>
+  <h1>Вакансияны өңдеу</h1>
 <div class="input-group">
-  <label>Work Schedule</label>
+  <label>Жұмыс кестесі</label>
   <select name="work_schedule">
-      <option value="Full-Time"         {% if job.work_schedule == 'Full-Time' %}selected{% endif %}>IT</option>
-      <option value="Part-Time" {% if job.work_schedule == 'Part-Time' %}selected{% endif %}>Construction</option>
-      <option value="Remote"  {% if job.work_schedule == 'Remote' %}selected{% endif %}>Marketing</option>
-      <option value="Flexible"    {% if job.work_schedule == 'Flexible' %}selected{% endif %}>Finance</option>
+      <option value="Full-Time"         {% if job.work_schedule == 'Full-Time' %}selected{% endif %}>Толық күн</option>
+      <option value="Part-Time" {% if job.work_schedule == 'Part-Time' %}selected{% endif %}>Жарты күн</option>
+      <option value="Remote"  {% if job.work_schedule == 'Remote' %}selected{% endif %}>Қашықтан</option>
+      <option value="Flexible"    {% if job.work_schedule == 'Flexible' %}selected{% endif %}>Икемді</option>
   </select>
 </div>
 
   <div class="input-group">
-    <label>Profession</label>
+    <label>Мамандық</label>
     <input type="text" required name ="profession" value="{{job.profession}}">
   </div>
 
   <div class="input-group">
-    <label>Salary</label>
+    <label>Жалақы</label>
     <input type="number" required name="salary" value="{{job.salary}}">
   </div>
 
   <div class="input-group">
-    <label>Experience</label>
+    <label>Тәжірибе</label>
     <input type="number" required name="experience" value="{{job.experience}}">
   </div>
 
 
   <div class="input-group">
-  <label>Need education</label>
+  <label>Қажетті білім</label>
   <select name="education">
-      <option value="High School"         {% if job.education == 'High School' %}selected{% endif %}>IT</option>
-      <option value="College" {% if job.education == 'College' %}selected{% endif %}>Construction</option>
-      <option value="Bachelor"  {% if job.education == 'Bachelor' %}selected{% endif %}>Marketing</option>
-      <option value="Master"    {% if job.education == 'Master' %}selected{% endif %}>Finance</option>
-      <option value="PhD"    {% if job.education == 'Master' %}selected{% endif %}>Finance</option>
+      <option value="High School"         {% if job.education == 'High School' %}selected{% endif %}>Орта мектеп</option>
+      <option value="College" {% if job.education == 'College' %}selected{% endif %}>Колледж</option>
+      <option value="Bachelor"  {% if job.education == 'Bachelor' %}selected{% endif %}>Бакалавр</option>
+      <option value="Master"    {% if job.education == 'Master' %}selected{% endif %}>Магистр</option>
+      <option value="PhD"    {% if job.education == 'PhD' %}selected{% endif %}>PhD</option>
   </select>
 </div>
 
   <div class="input-group">
-    <label>working_hours</label>
+    <label>Жұмыс уақыты</label>
     <input type="text" required name ="working_hours" value="{{job.working_hours}}">
   </div>
 
   <div class="input-group">
-    <label>Job Description</label>
+    <label>Вакансия сипаттамасы</label>
     <textarea rows="3" name="job_description" required>{{job.job_description}}</textarea>
   </div>
 
   <div class="input-group">
-    <label>requirements</label>
+    <label>Талаптар</label>
     <input type="text" required name ="requirements" value="{{job.requirements}}">
   </div>
 
   <div class="input-group">
-    <label>Benefits</label>
+    <label>Жеңілдіктер</label>
     <textarea rows="3" name="benefits" required>{{job.benefits}}</textarea>
   </div>
 
-  <button class="apply-btn" type="submit">Register</button>
+  <button class="apply-btn" type="submit">Сақтау</button>
 
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

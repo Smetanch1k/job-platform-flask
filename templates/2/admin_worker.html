@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jobs</title>
+<title>Жұмыс іздеуші мәліметтері</title>
 
 <style>
 /* GLOBAL */
@@ -147,6 +147,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -163,72 +171,61 @@ body.dark .theme-toggle {
   <div style="font-size:26px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('profile') }}">Home</a>
-    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('profile') }}">Басты бет</a>
+    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
 <!-- PAGE TITLE -->
-<div class="title">Admin worker tools</div>
+<div class="title">Жұмыс іздеуші құралдары</div>
 <!-- SEARCH + FILTER -->
 <div class="search-bar">
-  <input type="text" id="search" placeholder="Search job (e.g. Developer)">
+  <input type="text" id="search" placeholder="Іздеу...">
 </div>
 
 <!-- Workersinfo -->
-<div class="title">Worker_info</div>
+<div class="title">Жұмыс іздеуші мәліметтері</div>
 <div class="jobs-grid">
       <div class="job-card">
-        <div class="job-title">Worker name: {{ worker[3] +" "+ worker[4] }}</div>
-        <div class="job-company">USER_ID: {{ worker[0] }}</div>
+        <div class="job-title">Аты-жөні: {{ worker[3] +" "+ worker[4] }}</div>
+        <div class="job-company">Пайдаланушы ID: {{ worker[0] }}</div>
         <div class="job-company">Email: {{ worker[1] }}</div>
-        <div class="job-company">phone: {{ worker[5] }}</div>
-        <div class="job-company">education: {{ worker[6] }}</div>
-        <div class="job-company">experience: {{ worker[7] }}</div>
-        <div class="job-company">profession: {{ worker[8] }}</div>
-        <div class="job-company">skills: {{ worker[9] }}</div>
-        <div class="job-company">languages: {{ worker[10] }}</div>
-        <div class="job-company">expected_salary: {{ worker[11] }}</div>
-        <div class="job-company">work_schedule: {{ worker[12] }}</div>
-        <a href="{{ url_for('edit_profile', user_id=worker[0], role='workers') }}" class="job-btn">change info</a>
+        <div class="job-company">Телефон: {{ worker[5] }}</div>
+        <div class="job-company">Білімі: {{ worker[6]|kk }}</div>
+        <div class="job-company">Тәжірибе: {{ worker[7] }}</div>
+        <div class="job-company">Мамандық: {{ worker[8] }}</div>
+        <div class="job-company">Дағдылар: {{ worker[9] }}</div>
+        <div class="job-company">Тілдер: {{ worker[10] }}</div>
+        <div class="job-company">Күтілетін жалақы: {{ worker[11] }}</div>
+        <div class="job-company">Жұмыс кестесі: {{ worker[12]|kk }}</div>
+        <a href="{{ url_for('edit_profile', user_id=worker[0], role='workers') }}" class="job-btn">Өзгерту</a>
       </div>
 </div>
 <!-- clicks -->
-<div class="title">applicants</div>
+<div class="title">Өтініштер</div>
 <div class="jobs-grid">
     {% for app in applicants %}
       <div class="job-card">
-        <div class="job-title">clicked_id: {{app[0]}}</div>
-        <div class="job-company">work_id: {{ app[2] }}</div>
-        <div class="job-company">click_date: {{ app[4] }}</div>
-        <a href="{{ url_for('dell_apply', clicked_id = app[0])}}" class="job-btn">Dell_apply</a>
+        <div class="job-title">Өтініш ID: {{app[0]}}</div>
+        <div class="job-company">Вакансия ID: {{ app[2] }}</div>
+        <div class="job-company">Күні: {{ app[4] }}</div>
+        <a href="{{ url_for('dell_apply', clicked_id = app[0])}}" class="job-btn">Жою</a>
       </div>
     {% endfor %}
 </div>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 
     const searchInput = document.getElementById('search');
     const jobCards = document.querySelectorAll('.job-card');

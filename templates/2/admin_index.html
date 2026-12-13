@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jobs</title>
+<title>Әкімші құралдары</title>
 
 <style>
 /* GLOBAL */
@@ -147,6 +147,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -163,65 +171,54 @@ body.dark .theme-toggle {
   <div style="font-size:26px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('profile') }}">Home</a>
-    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('profile') }}">Басты бет</a>
+    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
 <!-- PAGE TITLE -->
-<div class="title">Admin tools</div>
+<div class="title">Әкімші құралдары</div>
 <!-- SEARCH + FILTER -->
 <div class="search-bar">
-  <input type="text" id="search" placeholder="Search job (e.g. Developer)">
+  <input type="text" id="search" placeholder="Іздеу...">
 </div>
 
 <!-- Workers -->
-<div class="title">Workers</div>
+<div class="title">Жұмыс іздеушілер</div>
 <div class="jobs-grid">
     {% for worker in workers %}
       <div class="job-card">
-        <div class="job-title">Worker name: {{ worker[1] +" "+ worker[2] }}</div>
+        <div class="job-title">Аты-жөні: {{ worker[1] +" "+ worker[2] }}</div>
         <div class="job-company">ID: {{ worker[0] }}</div>
-        <a href="{{ url_for('admin_worker', user_id = worker[0]) }}" class="job-btn">Manage worker</a>
+        <a href="{{ url_for('admin_worker', user_id = worker[0]) }}" class="job-btn">Басқару</a>
       </div>
     {% endfor %}
 </div>
 <!-- Employers -->
-<div class="title">Employers</div>
+<div class="title">Жұмыс берушілер</div>
 <div class="jobs-grid">
     {% for emp in employers %}
       <div class="job-card">
-        <div class="job-title">Company name: {{ emp[1] }}</div>
+        <div class="job-title">Компания атауы: {{ emp[1] }}</div>
         <div class="job-company">ID: {{ emp[0] }}</div>
-        <a href="{{ url_for('admin_employer', user_id = emp[0]) }}" class="job-btn">Manage employer</a>
+        <a href="{{ url_for('admin_employer', user_id = emp[0]) }}" class="job-btn">Басқару</a>
       </div>
     {% endfor %}
 </div>
 
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 
     const searchInput = document.getElementById('search');
     const jobCards = document.querySelectorAll('.job-card');

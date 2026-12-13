@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jobs</title>
+<title>Жұмыс беруші мәліметтері</title>
 
 <style>
 /* GLOBAL */
@@ -147,6 +147,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -163,79 +171,68 @@ body.dark .theme-toggle {
   <div style="font-size:26px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('profile') }}">Home</a>
-    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('profile') }}">Басты бет</a>
+    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
 <!-- PAGE TITLE -->
-<div class="title">Admin worker tools</div>
+<div class="title">Жұмыс беруші құралдары</div>
 <!-- SEARCH + FILTER -->
 <div class="search-bar">
-  <input type="text" id="search" placeholder="Search job (e.g. Developer)">
+  <input type="text" id="search" placeholder="Іздеу...">
 </div>
 
 <!-- Employer_info -->
-<div class="title">employer_info</div>
+<div class="title">Жұмыс беруші мәліметтері</div>
 <div class="jobs-grid">
       <div class="job-card">
-        <div class="job-title">company_name: {{ employer[1]}}</div>
-        <div class="job-company">USER_ID: {{ employer[0] }}</div>
+        <div class="job-title">Компания атауы: {{ employer[1]}}</div>
+        <div class="job-company">Пайдаланушы ID: {{ employer[0] }}</div>
         <div class="job-company">Email: {{ employer[2] }}</div>
-        <div class="job-company">phone: {{ employer[4] }}</div>
-        <div class="job-company">company_address: {{ employer[5] }}</div>
-        <div class="job-company">industry: {{ employer[6] }}</div>
-        <div class="job-company">company_description: {{ employer[7] }}</div>
-        <div class="job-company">company_website: {{ employer[8] }}</div>
-        <div class="job-company">business_registration_number: {{ employer[9] }}</div>
-        <a href="{{ url_for('edit_profile', user_id=employer[0], role='employers') }}" class="job-btn">change info</a>
+        <div class="job-company">Телефон: {{ employer[4] }}</div>
+        <div class="job-company">Мекенжай: {{ employer[5] }}</div>
+        <div class="job-company">Сала: {{ employer[6]|kk }}</div>
+        <div class="job-company">Сипаттама: {{ employer[7] }}</div>
+        <div class="job-company">Сайт: {{ employer[8] }}</div>
+        <div class="job-company">БСН: {{ employer[9] }}</div>
+        <a href="{{ url_for('edit_profile', user_id=employer[0], role='employers') }}" class="job-btn">Өзгерту</a>
       </div>
 </div>
 <!-- clicks -->
-<div class="title">jobs</div>
+<div class="title">Вакансиялар</div>
 <div class="jobs-grid">
     {% for job in jobs %}
       <div class="job-card">
-        <div class="job-title">work_id: {{job[0]}}</div>
-        <div class="job-company">work_schedule: {{ job[1] }}</div>
-        <div class="job-company">profession: {{ job[2] }}</div>
-        <div class="job-company">salary: {{ job[3] }}</div>
-        <div class="job-company">experience: {{ job[4] }}</div>
-        <div class="job-company">education: {{ job[5] }}</div>
-        <div class="job-company">working_hours: {{ job[6] }}</div>
-        <div class="job-company">job_description: {{ job[7] }}</div>
-        <div class="job-company">requirements: {{ job[8] }}</div>
-        <div class="job-company">benefits: {{ job[9] }}</div>
-        <div class="job-company">user_id: {{ job[10] }}</div>
-        <a href="{{ url_for('edit_job', job_id = job[0]) }}" class="job-btn">Change_job</a>
-        <a href="{{ url_for('dell_job', job_id = job[0]) }}" class="job-btn">Dell_job</a>
+        <div class="job-title">Вакансия ID: {{job[0]}}</div>
+        <div class="job-company">Жұмыс кестесі: {{ job[1]|kk }}</div>
+        <div class="job-company">Мамандық: {{ job[2] }}</div>
+        <div class="job-company">Жалақы: {{ job[3] }}</div>
+        <div class="job-company">Тәжірибе: {{ job[4] }}</div>
+        <div class="job-company">Білімі: {{ job[5]|kk }}</div>
+        <div class="job-company">Жұмыс уақыты: {{ job[6] }}</div>
+        <div class="job-company">Сипаттама: {{ job[7] }}</div>
+        <div class="job-company">Талаптар: {{ job[8] }}</div>
+        <div class="job-company">Жеңілдіктер: {{ job[9] }}</div>
+        <div class="job-company">Жұмыс беруші ID: {{ job[10] }}</div>
+        <a href="{{ url_for('edit_job', job_id = job[0]) }}" class="job-btn">Өңдеу</a>
+        <a href="{{ url_for('dell_job', job_id = job[0]) }}" class="job-btn">Жою</a>
       </div>
     {% endfor %}
 </div>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 
     const searchInput = document.getElementById('search');
     const jobCards = document.querySelectorAll('.job-card');

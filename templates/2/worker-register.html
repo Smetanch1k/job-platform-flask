@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Worker Registration</title>
+<title>Жұмыс іздеушіні тіркеу</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -140,6 +140,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -151,112 +159,101 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="/add_worker" method="POST">
 <div class="container">
 
-  <h1>Worker Registration</h1>
+  <h1>Жұмыс іздеушіні тіркеу</h1>
 
   <div class="input-group">
-    <label>Email (Gmail)</label>
+    <label>Email</label>
     <input type="email" required name ="email" placeholder="example@gmail.com">
   </div>
 
   <div class="input-group">
-    <label>Password</label>
+    <label>Құпия сөз</label>
     <input type="password" required name="password" placeholder="********">
   </div>
 
   <div class="input-group">
-    <label>First Name</label>
-    <input type="text" required name="first_name" placeholder="Aidos">
+    <label>Аты</label>
+    <input type="text" required name="first_name" placeholder="Айдос">
   </div>
 
   <div class="input-group">
-    <label>Last Name</label>
-    <input type="text" required name="last_name" placeholder="Nurzhanov">
+    <label>Тегі</label>
+    <input type="text" required name="last_name" placeholder="Нұржанов">
   </div>
 
   <div class="input-group">
-    <label>Phone</label>
+    <label>Телефон</label>
     <input type="text" required name="phone" placeholder="+7 707 ...">
   </div>
 
   <div class="input-group">
-    <label>Education</label>
+    <label>Білімі</label>
     <select name="education">
-      <option>High School</option>
-      <option>College</option>
-      <option>Bachelor</option>
-      <option>Master</option>
-      <option>PhD</option>
+      <option value="High School">Орта мектеп</option>
+      <option value="College">Колледж</option>
+      <option value="Bachelor">Бакалавр</option>
+      <option value="Master">Магистр</option>
+      <option value="PhD">PhD</option>
     </select>
   </div>
 
   <div class="input-group">
-    <label>Experience (years)</label>
+    <label>Тәжірибе (жыл)</label>
     <input type="number" required name="experience" placeholder="2">
   </div>
 
   <div class="input-group">
-    <label>Profession</label>
-    <input type="text" required name="profession" placeholder="Frontend Developer">
+    <label>Мамандық</label>
+    <input type="text" required name="profession" placeholder="Frontend-әзірлеуші">
   </div>
 
   <div class="input-group">
-    <label>Skills</label>
+    <label>Дағдылар</label>
     <input type="text" required name="skills" placeholder="HTML, CSS, JS, React">
   </div>
 
   <div class="input-group">
-    <label>Languages</label>
-    <input type="text" required name="languages" placeholder="Kazakh, Russian, English">
+    <label>Тілдер</label>
+    <input type="text" required name="languages" placeholder="Қазақша, орысша, ағылшынша">
   </div>
 
   <div class="input-group">
-    <label>Expected Salary (₸)</label>
+    <label>Күтілетін жалақы (₸)</label>
     <input type="number" required name="expected_salary" placeholder="300000">
   </div>
 
   <div class="input-group">
-    <label>Work Schedule</label>
+    <label>Жұмыс кестесі</label>
     <select name="work_schedule">
-      <option>Full-Time</option>
-      <option>Part-Time</option>
-      <option>Remote</option>
-      <option>Flexible</option>
+      <option value="Full-Time">Толық күн</option>
+      <option value="Part-Time">Жарты күн</option>
+      <option value="Remote">Қашықтан</option>
+      <option value="Flexible">Икемді</option>
     </select>
   </div>
 
-  <button class="apply-btn" type="submit">Register</button>
+  <button class="apply-btn" type="submit">Тіркелу</button>
 
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

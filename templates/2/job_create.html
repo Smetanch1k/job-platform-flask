@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create a vacancy</title>
+<title>Вакансия құру</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -143,6 +143,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -154,97 +162,86 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="/add_job" method="POST">
 <div class="container">
 
-  <h1>Create a vacancy</h1>
+  <h1>Вакансия құру</h1>
 
    <div class="input-group">
-    <label>Work Schedule</label>
+    <label>Жұмыс кестесі</label>
     <select name="work_schedule">
-      <option>Full-Time</option>
-      <option>Part-Time</option>
-      <option>Remote</option>
-      <option>Flexible</option>
+      <option value="Full-Time">Толық күн</option>
+      <option value="Part-Time">Жарты күн</option>
+      <option value="Remote">Қашықтан</option>
+      <option value="Flexible">Икемді</option>
     </select>
   </div>
 
   <div class="input-group">
-    <label>Profession</label>
-    <input type="text" required name ="profession" placeholder="manager">
+    <label>Мамандық</label>
+    <input type="text" required name ="profession" placeholder="менеджер">
   </div>
 
   <div class="input-group">
-    <label>Salary</label>
+    <label>Жалақы</label>
     <input type="number" required name="salary" placeholder="245000">
   </div>
 
   <div class="input-group">
-    <label>Experience</label>
+    <label>Тәжірибе</label>
     <input type="number" required name="experience" placeholder="2">
   </div>
 
   <div class="input-group">
-    <label>Need education</label>
+    <label>Қажетті білім</label>
     <select name="education">
-      <option>High School</option>
-      <option>College</option>
-      <option>Bachelor</option>
-      <option>Master</option>
-      <option>PhD</option>
+      <option value="High School">Орта мектеп</option>
+      <option value="College">Колледж</option>
+      <option value="Bachelor">Бакалавр</option>
+      <option value="Master">Магистр</option>
+      <option value="PhD">PhD</option>
     </select>
   </div>
 
   <div class="input-group">
-    <label>working_hours</label>
-    <input type="text" required name ="working_hours" placeholder="working_hours">
+    <label>Жұмыс уақыты</label>
+    <input type="text" required name ="working_hours" placeholder="09:00-18:00">
   </div>
 
   <div class="input-group">
-    <label>Job Description</label>
+    <label>Вакансия сипаттамасы</label>
     <textarea rows="3" name="job_description" required placeholder="Біздің компания ..."></textarea>
   </div>
 
   <div class="input-group">
-    <label>requirements</label>
-    <input type="text" required name ="requirements" placeholder="requirements">
+    <label>Талаптар</label>
+    <input type="text" required name ="requirements" placeholder="талаптар">
   </div>
 
   <div class="input-group">
-    <label>Benefits</label>
+    <label>Жеңілдіктер</label>
     <textarea rows="3" name="benefits" required placeholder="Біздің компания ..."></textarea>
   </div>
 
-  <button class="apply-btn" type="submit">Register</button>
+  <button class="apply-btn" type="submit">Жариялау</button>
 
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

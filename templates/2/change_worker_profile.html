@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>edit_profile</title>
+<title>Профильді өңдеу</title>
 
 <style>
 /* ---------- GLOBAL ---------- */
@@ -135,6 +135,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -146,110 +154,100 @@ body.dark .theme-toggle {
     {% endif %}
 {% endwith %}
 
-<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</div>
 <form action="/add_worker" method="POST">
+<input type="hidden" name="user_id" value="{{ user.user_id }}">
 <div class="container">
 
-  <h1>edit_profile</h1>
+  <h1>Профильді өңдеу</h1>
 
   <div class="input-group">
-    <label>Email (Gmail)</label>
+    <label>Email</label>
     <input type="email" name="email" required value="{{ user.email }}">
   </div>
 
   <div class="input-group">
-    <label>Password</label>
-    <input type="password" name="password" required value="{{ user.password }}">
+    <label>Құпия сөз</label>
+    <input type="password" name="password" placeholder="Бос қалдырсаңыз, құпия сөз өзгермейді">
   </div>
 
   <div class="input-group">
-    <label>First Name</label>
+    <label>Аты</label>
     <input type="text" required name="first_name" value="{{ user.first_name }}">
   </div>
 
   <div class="input-group">
-    <label>Last Name</label>
+    <label>Тегі</label>
     <input type="text" required name="last_name" value="{{ user.last_name }}">
   </div>
 
   <div class="input-group">
-    <label>Phone Number</label>
+    <label>Телефон</label>
     <input type="text" name="phone" required value="{{ user.phone }}">
   </div>
 
   <div class="input-group">
-    <label>Education</label>
+    <label>Білімі</label>
     <select name="education">
-      <option value="High School"         {% if user.education == 'High School' %}selected{% endif %}>High School</option>
-      <option value="College" {% if user.education == 'College' %}selected{% endif %}>College</option>
-      <option value="Bachelor"  {% if user.education == 'Bachelor' %}selected{% endif %}>Bachelor</option>
-      <option value="Master"    {% if user.education == 'Master' %}selected{% endif %}>Master</option>
+      <option value="High School"         {% if user.education == 'High School' %}selected{% endif %}>Орта мектеп</option>
+      <option value="College" {% if user.education == 'College' %}selected{% endif %}>Колледж</option>
+      <option value="Bachelor"  {% if user.education == 'Bachelor' %}selected{% endif %}>Бакалавр</option>
+      <option value="Master"    {% if user.education == 'Master' %}selected{% endif %}>Магистр</option>
       <option value="PhD" {% if user.education == 'PhD' %}selected{% endif %}>PhD</option>
     </select>
   </div>
 
     <div class="input-group">
-    <label>Experience (years)</label>
+    <label>Тәжірибе (жыл)</label>
     <input type="number" required name="experience" value="{{ user.experience }}">
   </div>
 
   <div class="input-group">
-    <label>Profession</label>
+    <label>Мамандық</label>
     <input type="text" required name="profession" value="{{ user.profession }}">
   </div>
 
   <div class="input-group">
-    <label>Skills</label>
+    <label>Дағдылар</label>
     <input type="text" required name="skills" value="{{ user.skills }}">
   </div>
 
   <div class="input-group">
-    <label>Languages</label>
+    <label>Тілдер</label>
     <input type="text" required name="languages" value="{{ user.languages }}">
   </div>
 
   <div class="input-group">
-    <label>Expected Salary (₸)</label>
+    <label>Күтілетін жалақы (₸)</label>
     <input type="number" required name="expected_salary" value="{{ user.expected_salary }}">
   </div>
 
   <div class="input-group">
-    <label>Work Schedule</label>
+    <label>Жұмыс кестесі</label>
     <select name="work_schedule">
-      <option value="Full-Time" {% if user.work_schedule == 'Full-Time' %}selected{% endif %}>Full-Time</option>
-      <option value="Part-Time" {% if user.work_schedule == 'Part-Time' %}selected{% endif %}>Part-Time</option>
-      <option value="Remote" {% if user.work_schedule == 'Remote' %}selected{% endif %}>Remote</option>
-      <option value="Flexible" {% if user.work_schedule == 'Flexible' %}selected{% endif %}>Flexible</option>
+      <option value="Full-Time" {% if user.work_schedule == 'Full-Time' %}selected{% endif %}>Толық күн</option>
+      <option value="Part-Time" {% if user.work_schedule == 'Part-Time' %}selected{% endif %}>Жарты күн</option>
+      <option value="Remote" {% if user.work_schedule == 'Remote' %}selected{% endif %}>Қашықтан</option>
+      <option value="Flexible" {% if user.work_schedule == 'Flexible' %}selected{% endif %}>Икемді</option>
     </select>
   </div>
-  <button>Change</button>
+  <button>Сақтау</button>
 
 </div>
 </form>
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>

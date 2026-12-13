@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jobs</title>
+<title>{% if applied %}Менің өтініштерім{% else %}Вакансиялар{% endif %}</title>
 
 <style>
 /* GLOBAL */
@@ -147,6 +147,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -163,34 +171,39 @@ body.dark .theme-toggle {
   <div style="font-size:26px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('profile') }}">Home</a>
-    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('profile') }}">Басты бет</a>
+    <a href="#" class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
 <!-- PAGE TITLE -->
-{% if role == "workers" %}
-<div class="title">Available Jobs</div>
+{% if applied %}
+<div class="title">Менің өтініштерім</div>
+{% elif role == "workers" %}
+<div class="title">Қолжетімді вакансиялар</div>
 {% endif %}
 {% if role == "employers" %}
-<div class="title">Your jobs</div>
+<div class="title">Сіздің вакансияларыңыз</div>
+{% endif %}
+{% if role == "admins" %}
+<div class="title">Барлық вакансиялар</div>
 {% endif %}
 <!-- SEARCH + FILTER -->
 <div class="search-bar">
-  <input type="text" id="search" placeholder="Search job (e.g. Developer)">
+  <input type="text" id="search" placeholder="Вакансия іздеу...">
   <select id="salary-filter">
-    <option value="">Salary</option>
-    <option value="100000">100k+</option>
-    <option value="200000">200k+</option>
-    <option value="300000">300k+</option>
-    <option value="500000">500k+</option>
+    <option value="">Жалақы</option>
+    <option value="100000">100 мың+</option>
+    <option value="200000">200 мың+</option>
+    <option value="300000">300 мың+</option>
+    <option value="500000">500 мың+</option>
   </select>
   <select id="exp-filter">
-    <option value="">Experience</option>
-    <option value="0-1"><1 years</option>
-    <option value="0-3"><3 years</option>
-    <option value="0-5"><5 years</option>
-    <option value="5+">5+ years</option>
+    <option value="">Тәжірибе</option>
+    <option value="0-1"><1 жыл</option>
+    <option value="0-3"><3 жыл</option>
+    <option value="0-5"><5 жыл</option>
+    <option value="5+">5+ жыл</option>
   </select>
 </div>
 
@@ -200,37 +213,26 @@ body.dark .theme-toggle {
       <div class="job-card">
         <div class="job-title">{{ job.profession }}</div>
         <div class="job-company">{{ job.company_name }}</div>
-        <div class="job-salary">Salary: {{ job.salary }}₸</div>
-        <div class="job-exp">Experinece: {{ job.experience }} +years</div>
-          <a href="{{ url_for('job_details', job_id = job.job_id) }}" class="job-btn">View Details</a>
+        <div class="job-salary">Жалақы: {{ job.salary }} ₸</div>
+        <div class="job-exp">Тәжірибе: {{ job.experience }} жыл</div>
+          <a href="{{ url_for('job_details', job_id = job.job_id) }}" class="job-btn">Толығырақ</a>
       </div>
     {% endfor %}
 </div>
 
  <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 
     const searchInput = document.getElementById('search');
     const salaryFilter = document.getElementById('salary-filter');

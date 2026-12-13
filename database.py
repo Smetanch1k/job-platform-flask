@@ -1,7 +1,8 @@
+import os
 import sqlite3
 from sqlite3 import Error
 
-DB_PATH = "Project_work.db"
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Project_work.db")
 
 def create_connection():
     try:

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apply for Job</title>
+<title>{% if applicants_view %}Өтініштер{% else %}Вакансияға өтініш{% endif %}</title>
 
 <style>
 /* GLOBAL */
@@ -149,6 +149,14 @@ body.dark .theme-toggle {
 </head>
 
 <body>
+<!-- тема применяется до первой отрисовки, чтобы не было белой вспышки -->
+<script>
+(function () {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+})();
+</script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -165,9 +173,9 @@ body.dark .theme-toggle {
   <div style="font-size:26px; font-weight:700;">JobPortal</div>
 
   <div>
-    <a href="{{ url_for('profile') }}">Home</a>
-    <a href="{{ url_for('jobs') }}">Jobs</a>
-    <a class="theme-toggle" onclick="toggleTheme()">🌙 Dark</a>
+    <a href="{{ url_for('profile') }}">Басты бет</a>
+    <a href="{{ url_for('jobs') }}">Вакансиялар</a>
+    <a class="theme-toggle" onclick="toggleTheme()">🌙 Қараңғы</a>
   </div>
 </div>
 
@@ -178,18 +186,18 @@ body.dark .theme-toggle {
 
   <h1>{{res.profession}}</h1>
 
-  <div><strong>Company:</strong> {{ res.company_name }}</div>
-  <div><strong>Salary:</strong> {{ res.salary }} ₸</div>
-  <div><strong>Experience required:</strong> {{res.experience}}+ years</div>
+  <div><strong>Компания:</strong> {{ res.company_name }}</div>
+  <div><strong>Жалақы:</strong> {{ res.salary }} ₸</div>
+  <div><strong>Қажетті тәжірибе:</strong> {{res.experience}}+ жыл</div>
 
   <!-- MOTIVATION -->
-  <div class="section-title">Why do you want this job?</div>
+  <div class="section-title">Бұл жұмысқа неге қызығушылық танытасыз?</div>
 
   <div class="input-group">
-    <textarea type="text" rows="4" name="wiwtj" placeholder="Describe your interest..." required></textarea>
+    <textarea type="text" rows="4" name="wiwtj" placeholder="Қызығушылығыңызды сипаттаңыз..." required></textarea>
   </div>
   <!-- APPLY BUTTON -->
-    <button type="submit" class="apply-btn">Submit Application</button>
+    <button type="submit" class="apply-btn">Өтінішті жіберу</button>
 </div>
 </form>
 {% endif %}
@@ -201,47 +209,38 @@ body.dark .theme-toggle {
 
   <h1>{{i.full_name}}</h1>
 
-  <div><strong>education:</strong> {{ i.education }}</div>
-  <div><strong>experience:</strong> {{ i.experience }} ₸</div>
-  <div><strong>profession:</strong> {{i.profession}}+ years</div>
-  <div><strong>skills:</strong> {{i.skills}}+ years</div>
-  <div><strong>languages:</strong> {{i.languages}}+ years</div>
-  <div><strong>expected_salary:</strong> {{i.expected_salary}}+ years</div>
-  <div><strong>work_schedule:</strong> {{i.work_schedule}}+ years</div>
-  <div><strong>email:</strong> {{i.email}}+ years</div>
-  <div><strong>phone:</strong> {{i.phone}}+ years</div>
+  <div><strong>Email:</strong> {{ i.email }}</div>
+  <div><strong>Телефон:</strong> {{ i.phone }}</div>
+  <div><strong>Мамандық:</strong> {{ i.profession }}</div>
+  <div><strong>Білімі:</strong> {{ i.education|kk }}</div>
+  <div><strong>Тәжірибе:</strong> {{ i.experience }} жыл</div>
+  <div><strong>Дағдылар:</strong> {{ i.skills }}</div>
+  <div><strong>Тілдер:</strong> {{ i.languages }}</div>
+  <div><strong>Күтілетін жалақы:</strong> {{ i.expected_salary }} ₸</div>
+  <div><strong>Жұмыс кестесі:</strong> {{ i.work_schedule|kk }}</div>
+  <div><strong>Өтініш күні:</strong> {{ i.click_date }}</div>
+  <div><strong>Ілеспе хат:</strong> {{ i.wiwtj }}</div>
 </div>
         {% endfor %}
     {% else %}
 <div class="apply-box">
- <div><strong>There's no applicants</strong></div>
+ <div><strong>Әзірге өтініш жоқ</strong></div>
 </div>
     {% endif %}
 {% endif %}
 <script>
-function toggleTheme() {
-  const body = document.body;
-  body.classList.toggle("dark");
-
-  if (body.classList.contains("dark")) {
-    localStorage.setItem("theme", "dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    localStorage.setItem("theme", "light");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
+function updateThemeLabel() {
+  var el = document.querySelector(".theme-toggle");
+  if (el) el.textContent = document.body.classList.contains("dark") ? "☀️ Жарық" : "🌙 Қараңғы";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    document.querySelector(".theme-toggle").textContent = "☀️ Light";
-  } else {
-    document.body.classList.remove("dark");
-    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
-  }
-});
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  updateThemeLabel();
+}
+
+updateThemeLabel();
 </script>
 
 </body>
