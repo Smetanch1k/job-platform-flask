@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employer Registration</title>
+
+<style>
+/* ---------- GLOBAL ---------- */
+:root {
+  --bg-light: linear-gradient(145deg, #e7e7ee, #fafafd);
+  --bg-dark: #0d0d10;
+
+  --glass-light: rgba(255, 255, 255, 0.45);
+  --glass-dark: rgba(30, 30, 32, 0.45);
+
+  --text-light: #000;
+  --text-dark: #fff;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+  background: var(--bg-light);
+  color: var(--text-light);
+  transition: 0.4s;
+}
+
+/* DARK MODE */
+body.dark {
+  background: var(--bg-dark);
+  color: var(--text-dark);
+}
+
+/* ---------- CONTAINER ---------- */
+.container {
+  width: 520px;
+  margin: 40px auto;
+  padding: 40px;
+  border-radius: 35px;
+  background: var(--glass-light);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  backdrop-filter: blur(25px);
+  transition: 0.4s;
+}
+
+body.dark .container {
+  background: var(--glass-dark);
+}
+
+/* ---------- HEADER ---------- */
+h1 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 25px;
+  font-weight: 700;
+}
+
+/* ---------- INPUTS ---------- */
+.input-group {
+  margin-bottom: 18px;
+}
+
+label {
+  font-size: 14px;
+  margin-bottom: 6px;
+  display: block;
+  opacity: 0.85;
+}
+
+input, select, textarea {
+  resize: vertical;
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: none;
+  font-size: 15px;
+  outline: none;
+  background: rgba(255,255,255,0.8);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+  transition: 0.3s;
+}
+
+body.dark input,
+body.dark select,
+body.dark textarea {
+  resize: vertical;
+  background: rgba(0,0,0,0.35);
+  color: white;
+  box-shadow: 0 4px 20px rgba(255,255,255,0.08);
+}
+
+input:focus, select:focus, textarea:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 26px rgba(0,0,0,0.15);
+}
+
+/* ---------- SUBMIT ---------- */
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border: none;
+  border-radius: 20px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #0071e3;
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0d84ff;
+  transform: translateY(-3px);
+}
+
+/* ---------- TOGGLE THEME ---------- */
+.theme-toggle {
+  position: fixed;
+  right: 20px;
+  top: 20px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+body.dark .theme-toggle {
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, text in messages %}
+            <script>
+                alert("{{ text }}");
+            </script>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="theme-toggle" onclick="toggleTheme()">🌙 Dark</div>
+<form action="/add_employer" method="POST">
+<div class="container">
+
+  <h1>Employer Registration</h1>
+
+  <div class="input-group">
+    <label>Company Name (ТОО / ИП / ЖШС)</label>
+    <input type="text" name="company_name" required placeholder="ТОО AsiaSoft">
+  </div>
+
+  <div class="input-group">
+    <label>Email (Gmail)</label>
+    <input type="email" name="email" required placeholder="company@gmail.com">
+  </div>
+
+  <div class="input-group">
+    <label>Password</label>
+    <input type="password" name="password" required placeholder="********">
+  </div>
+
+  <div class="input-group">
+    <label>Phone Number</label>
+    <input type="text" name="phone" required placeholder="+7 707 ...">
+  </div>
+
+  <div class="input-group">
+    <label>Company Address</label>
+    <input type="text" name="company_address" required placeholder="Алматы, Абылай хан 58">
+  </div>
+
+  <div class="input-group">
+    <label>Industry (Компания саласы)</label>
+    <select  name="industry">
+      <option>IT</option>
+      <option>Construction</option>
+      <option>Marketing</option>
+      <option>Finance</option>
+      <option>Healthcare</option>
+      <option>Education</option>
+      <option>Service</option>
+    </select>
+  </div>
+
+  <div class="input-group">
+    <label>Company Description</label>
+    <textarea rows="3" name="company_description" required placeholder="Біздің компания ..."></textarea>
+  </div>
+
+  <div class="input-group">
+    <label>Company Website</label>
+    <input type="text" name="company_website" required placeholder="https://mysite.kz">
+  </div>
+
+  <div class="input-group">
+    <label>Company Logo</label>
+    <input type="file">
+  </div>
+
+  <div class="input-group">
+    <label>Business Registration Number (БИН)</label>
+    <input name="business_registration_number" required type="text" placeholder="123456789012">
+  </div>
+
+  <button>Register</button>
+
+</div>
+</form>
+ <script>
+function toggleTheme() {
+  const body = document.body;
+  body.classList.toggle("dark");
+
+  if (body.classList.contains("dark")) {
+    localStorage.setItem("theme", "dark");
+    document.querySelector(".theme-toggle").textContent = "☀️ Light";
+  } else {
+    localStorage.setItem("theme", "light");
+    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "dark") {
+    document.body.classList.add("dark");
+    document.querySelector(".theme-toggle").textContent = "☀️ Light";
+  } else {
+    document.body.classList.remove("dark");
+    document.querySelector(".theme-toggle").textContent = "🌙 Dark";
+  }
+});
+</script>
+
+</body>
+</html>
